@@ -32,32 +32,50 @@ the brief issue. The **build ticket** is the issue it blocks, or the one its des
    Replacing the world takes the owner's explicit request. Direction (references, adjectives,
    signature move) always comes from the owner. If `DESIGN.md` has none, ask for it in step 1.
 3. **Mockup**, then render it (below).
-4. **Critique** (impeccable `critique` with its rubric) on your own screenshots. Fix what it finds
+4. **Critique** (impeccable `critique` with its rubric) on your own sheets, with the squint toggle for the loud-element test. Fix what it finds
    and render again, until no finding labelled *measured* or *seen* is left open. Record what
    remains in the brief.
 5. **Submit for approval** (below).
 
+## State matrix
+
+Every brief lists the screen's states, and the review checks the build against this list:
+**loading, empty, little data, error, offline or stale, partial, success**, plus the status levels
+**good, warning and danger** where the product has them. For each state, say what the person sees
+and can do, or why the state cannot happen. A new screen's mockup shows at least loading, empty
+and error, besides the default. Long content (the longest realistic text and the largest realistic
+counts, in the language with the longest strings) is a state of the mockup as well.
+
 ## The mockup
 
-- **Self-contained HTML**, one file per screen, in `docs/design/<build-ticket>/` (for example
-  `docs/design/FAH-29/`). The CSS is inline. Tokens are the project's own, with their names and
-  values from its token source. Fonts load from the repository by relative path, and nothing loads
-  from the network.
-- **Responsive**: one file serves every width.
-- **Switches without code changes:** `?theme=light|dark`, `?lang=<code>` for each UI language the
-  project ships, and `?state=default|empty|loading|error|long`. Long content means the longest
-  realistic text and the largest realistic counts, in the language with the longest strings.
-- **Render script** `render.mjs`, next to the HTML. It uses the project's own Playwright (a pinned
-  dev dependency) and writes `<screen>-<phone|tablet|desktop>-<theme>-<lang>[-<state>].png`
-  to a directory outside the repository. Widths are phone 390, tablet 820 and desktop 1440 CSS px,
-  unless `docs/agents/design.md` names others.
-- **Render matrix:** every width × both themes × every UI language for the default state. Each other
-  state at phone width, in both themes, in the language with the longest strings.
-- The HTML and `render.mjs` go into one pull request under the repository's rules (branch, check
-  command). The screenshots are attached to this issue, not committed.
+Start from this skill's templates: copy `templates/mockup.html` and `templates/render.mjs` into
+`docs/design/<build-ticket>/` (for example `docs/design/FAH-29/`). Edit only the blocks the template
+marks: tokens, screen CSS and the `MOCK` configuration.
 
-If the project has no Playwright, or rendering fails, write on this issue what is missing and stop.
-Leave the issue `in_progress`, and never send a brief with screenshots missing.
+- **One self-contained HTML** that opens by double click. Inline CSS, the project's token names and
+  values from its token source, and no network access or other files. Fonts are embedded as `data:`
+  URIs or fall back to the stack in the tokens.
+- **Switches** (toolbar and URL): screen, device (phone; tablet and desktop where the product has
+  them; `android` for native phones), theme (light and dark, dark first), UI language, state (from
+  the matrix), variant, and the **squint toggle**, a blur filter for the loud-element test.
+- **Sample data** is realistic and marked as invented on every frame and sheet. It is never
+  presented as computed.
+- **Render** with `node render.mjs mockup.html <out-dir>`, with `<out-dir>` outside the repository.
+  Playwright comes from the project's pinned dev dependency. A project without a JS toolchain keeps
+  one `docs/design/package.json` with an exact Playwright version and its lockfile. The script
+  renders the default state at every device, theme, language and variant, and every other state on
+  the phone in both themes and the longest language. It writes:
+  - **PNG sheets**, each under 10 MB (it splits larger ones);
+  - **`report.md`**: contrast for every colour pair in `MOCK.pairs` in both themes (text 4.5:1,
+    non-text 3:1), measured touch targets (44 px web, 48 dp Android), and a coverage line.
+- **Fix every contrast and touch-target failure the report lists** before you submit (exit code 2
+  means failures). A failure you keep needs a reason in the brief.
+- The HTML, `render.mjs` (and `docs/design/package.json`, if used) go into one pull request under
+  the repository's rules. Attach the HTML, the sheets and `report.md` to this issue; they are not
+  committed.
+
+If rendering fails or Playwright is missing, write on this issue what is missing and stop. Leave the
+issue `in_progress`, and never send a brief without sheets and report.
 
 ## The brief
 
@@ -68,8 +86,8 @@ Issue document `brief`, in this order:
 2. **Decisions it relies on:** each `DESIGN.md` decision the screen touches, with its status
    (fixed, reopened or open). For a reopened or open one, give the position the mockup takes as a
    proposal. The approval question names it.
-3. **Mockup:** the pull request, the path, and the screenshots grouped by width.
-4. **States:** empty, loading, error and long content. For each, what the person sees and can do.
+3. **Mockup:** the pull request, the path, the attached HTML, the sheets and `report.md`.
+4. **State matrix** (above).
 5. **Native equivalents** (only for platforms in `PRODUCT.md`): a table of each element of the
    mockup against its Compose (Material 3) or SwiftUI component, or "custom" with a reason.
 6. **Rules:** each universal rule below, with how the mockup meets it or why it does not apply.
@@ -80,13 +98,13 @@ Issue document `brief`, in this order:
 
 One `ask_user_questions` card (resolver `human_only`, continuation `wake_assignee`), never
 `request_confirmation` (see the README). It has one required single-select question that names the
-`brief` revision, the screenshots and every proposal from section 2. The answer comes after merging
+`brief` revision, the sheets and every proposal from section 2. The answer comes after merging
 the mockup pull request. The options are "Yes" and "No, not yet", with free text on for what is
 missing. Then set this issue to `in_review` and end the run.
 
 - **Yes:** check the pull request. If it is merged, set this issue to `done`, and the build ticket
   can start. If it is still open, say so in a comment and ask again.
-- **No, or a comment instead:** revise the brief, render again, attach the new screenshots, and ask
+- **No, or a comment instead:** revise the brief, render again, attach the new sheets and report, and ask
   again with the new revision.
 
 ## Rules
@@ -120,6 +138,23 @@ checks the build against the same rules.
   text or shape. Its thresholds are written in `DESIGN.md`.
 - **Bottom navigation:** at most 5 destinations on every platform, web phone included. They are
   destinations, never actions.
+- **Loading:** projects may add numbers in `DESIGN.md`.
+  - **Skeleton by default** for content with a known structure and a perceptible load time. Static
+    labels (section titles, field labels, column heads, tab names, buttons) render as real text.
+    Dynamic values, names, dates and list items are grey blocks only, sized roughly like the real
+    content so nothing jumps. No placeholder digits, no lorem text.
+  - **Safety-relevant values** (limits, dive values, visa days) never show a placeholder number,
+    and no status reads "all clear" or "good" while loading.
+  - **Exceptions:**
+    - Very fast loads show nothing. Use a delay before showing and a minimum display time; about
+      200 ms and 400 ms are starting values, not measured, and the project confirms them.
+    - Actions use the button's pending state.
+    - Long measurable jobs (import, sync) use a progress bar with text.
+    - Data already on screen stays visible and refreshes quietly.
+    - Local-first data that loads in milliseconds needs no skeleton.
+  - **Accessibility:** the area is marked busy (`aria-busy` or the platform equivalent) with a
+    visually hidden "Loading" text. The blocks themselves are silent. The pulse is static under
+    reduced motion. The template's `.sk` and `.vh` classes do this.
 
 Topics the `better-*` skills hand to siblings we don't have: accessibility goes to `accessibility`,
 and motion and interface go to `emil-design-eng` and impeccable.

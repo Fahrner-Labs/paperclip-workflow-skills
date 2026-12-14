@@ -28,7 +28,7 @@ The upstream commits the wrappers are written against are listed in
 | `pc-improve-codebase-architecture` | `improve-codebase-architecture` | CTO | Report as artifact, owner picks, then grill |
 | `pc-retro` | `retro` (+ `writing-for-agents`) | CTO | Weekly, proposals as one issue to the owner |
 | `pc-device-qa` | none (own scripts) | QA Engineer | Unlock the Android test device for device work, display off afterwards |
-| `pc-design-brief` | `impeccable` (`shape`, `new-work`, `critique`) | Design Consultant | Brief with an HTML mockup, rendered at every size, theme and language, approved by the owner before the build |
+| `pc-design-brief` | `impeccable` (`shape`, `new-work`, `critique`) | Design Consultant | Brief with a state matrix and an HTML mockup (shared template, rendered to PNG sheets with a contrast and touch-target report), approved by the owner before the build |
 | `pc-design-review` | `impeccable` (`critique`, `audit`, `audit.native`) | Design Consultant | Review of a `ui` ticket against its approved brief, decision by status |
 
 `pc-device-qa` wraps nothing: it carries `scripts/unlock-device.sh`, which unlocks the test device
@@ -110,6 +110,9 @@ place for upstream pins.
 | Status colour | same | `better-colors` `palette-structure.md` ("never the only signal"); impeccable `reference/colorize.md`, `critique-rubric.md` | Ours: one meaning per colour across the product, thresholds written in `DESIGN.md`. |
 | Bottom navigation | same | impeccable `reference/android.md` (3–5 destinations), `ios.md` (2–5, sections never actions) | Ours: at most 5 on every platform, including web phone. |
 | Topic handoffs | same | `better-*` hand topics to `better-accessibility`, `better-motion`, `better-interface`, which are not installed | Mapped to `accessibility`, `emil-design-eng` and impeccable. |
+| State matrix | `skills/pc-design-brief/SKILL.md`, "State matrix" | Ours: owner decision 2026-12-14 | Loading, empty, little data, error, offline or stale, partial, success, status levels. A new screen's mockup shows at least loading, empty and error. |
+| Loading | `skills/pc-design-brief/SKILL.md`, "Rules" | Ours: owner decision 2026-12-14 | The 200 ms delay and 400 ms minimum display are starting values, not measured. Projects confirm or replace them in `DESIGN.md`. |
+| Mockup standard and template | `skills/pc-design-brief/SKILL.md`, "The mockup"; `templates/mockup.html`, `templates/render.mjs` | Ours: owner decision 2026-12-14, from the two mockup styles on the Dive Hub and NomadTrack design contracts (one HTML with URL switches; contact sheets) | One self-contained HTML with switches (screen, device, theme dark first, language, state, variant, squint), invented sample data marked as such, PNG sheets under 10 MB, generated contrast and touch-target report. Tested with Playwright 1.63.0. |
 | Script rules | `skills/pc-design-review/SKILL.md`, "Scripts" | Ours, from the impeccable vetting at `b49177d` (engine 0.1.27): update check, usage pings, `hooks on` writing the shared `~/.claude/settings.json`. The `accessibility` skill's `npm install -g` | Positive list of verbs, environment switches, writes only in the work directory apart from the verified engine cache, no global installs. |
 
 `karpathy-guidelines` itself is not installed as a skill anywhere; only the two rules above are

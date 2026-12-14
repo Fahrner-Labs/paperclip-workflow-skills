@@ -13,10 +13,14 @@ skills.
 
 ## Mockups
 
+Built from `pc-design-brief`'s `templates/mockup.html` and `render.mjs`.
+
 - Token source the mockups copy from: `<e.g. src/styles/tokens.css, or the Compose theme file>`
+- Devices the product has: `<phone, tablet, desktop | android>`
 - UI languages: `<e.g. de, en>`; longest strings: `<e.g. de>`
-- Render widths, if not phone 390, tablet 820 and desktop 1440: `<…>`
-- Playwright: `<the dev dependency and how to run it, e.g. pnpm exec playwright>`
+- Playwright: `<the pinned dev dependency, or docs/design/package.json for projects without a JS
+  toolchain>`; run `<e.g. node docs/design/<ticket>/render.mjs docs/design/<ticket>/mockup.html /tmp/out>`
+- Loading numbers, if they differ from the starting values (200 ms delay, 400 ms minimum): `<…>`
 
 ## Review material
 

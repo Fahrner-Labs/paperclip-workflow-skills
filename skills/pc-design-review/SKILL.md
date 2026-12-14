@@ -28,14 +28,17 @@ mounted skills and read it instead. Read the "Rules" section of `pc-design-brief
 
 ## Method
 
-1. **Brief, element by element:** for each element, state and render of the brief, compare the build
-   with the mockup. A difference is a finding unless the pull request explains it and the
-   explanation holds.
-2. **Critique** (impeccable `critique` with its rubric) on the attached material.
-3. **Audit:** impeccable `audit` for the web, `audit.native` for Android or iOS. Accessibility checks
+1. **Brief, element by element:** for each element and render of the brief, compare the build with
+   the mockup. A difference is a finding unless the pull request explains it and the explanation
+   holds.
+2. **State matrix:** check each state in the brief's state matrix against the build. A state the
+   build does not handle as the brief says is a deviation. A state the material does not show is
+   named in the coverage line.
+3. **Critique** (impeccable `critique` with its rubric) on the attached material.
+4. **Audit:** impeccable `audit` for the web, `audit.native` for Android or iOS. Accessibility checks
    use the `accessibility` skill. Run axe through the project's pinned dev dependency, or through
    `npx` with an exact version inside the project.
-4. **Rules:** check each rule in the "Rules" section of `pc-design-brief`, and each rule of the
+5. **Rules:** check each rule in the "Rules" section of `pc-design-brief`, and each rule of the
    project.
 
 ## Findings and decision
@@ -69,7 +72,8 @@ Every result (a brief, a review, a second review) ends with these three things:
 1. **Skills used:** the skills and references you actually applied, for example "impeccable
    critique + rubric, audit; better-typography; accessibility".
 2. **Coverage:** "N of M screenshots or screens, axe on …". Name the material you did not look at,
-   with the reason.
+   with the reason, and what no material showed (a real device, a screen reader, the native
+   implementation).
 3. **An evidence label on each finding:** *measured* (CSS, tokens, axe, pixel measurement), *seen*
    (a named screenshot or device capture), or *judged* (an opinion against a named rule or rubric
    item).
@@ -82,6 +86,8 @@ Scripts and tools from skills run only from a pinned commit whose scripts are re
 issue. Today that covers impeccable's launcher `scripts/impeccable` and its engine (version in
 `scripts/VERSION`).
 
+- `pc-design-brief`'s own `templates/render.mjs` counts as vetted at the commit pinned for this
+  skill set; its copy in a project runs with the project's pinned Playwright.
 - Run every impeccable command with `DO_NOT_TRACK=1 IMPECCABLE_NO_UPDATE_CHECK=1` set.
 - The verbs for this work are `context`, `detect`, `shot` and `document`. These belong to a person
   and stay unused: `hooks on`, `login` and anything that syncs an account, `generate`, `update` (and

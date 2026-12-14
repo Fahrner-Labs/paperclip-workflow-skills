@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup</title>
+<!--
+  Mockup shell from pc-design-brief (templates/mockup.html). Copy it to docs/design/<ticket>/mockup.html
+  and edit only the three marked blocks: TOKENS, SCREEN CSS and MOCK. It must stay self-contained:
+  no network, no other files. Fonts go in as data: URIs or fall back to the stack in --font.
+  Opened by double click it shows a toolbar. render.mjs drives it through the URL:
+    ?screen= &device= &theme= &lang= &state= &variant= &squint=1 &bare=1
+-->
+<style>
+/* ===== TOKENS: the project's own token names and values, from its token source. Dark first. ===== */
+:root[data-theme=dark]{
+  --bg:#111418; --surface:#1a1f25; --text:#e8eaed; --text-2:#a9b0b8; --line:#2c333b;
+  --accent:#6cb4ff; --on-accent:#08233d; --skeleton:#2a3038;
+  --info:#6cb4ff; --info-bg:#132536; --warn:#f2b84b; --warn-bg:#33270f; --danger:#ff8a7a; --danger-bg:#3a1714;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#f6f7f9; --surface:#ffffff; --text:#14181d; --text-2:#4d5661; --line:#d9dee4;
+  --accent:#0a5fb4; --on-accent:#ffffff; --skeleton:#e3e7ec;
+  --info:#0a5fb4; --info-bg:#e5f0fb; --warn:#8a5a00; --warn-bg:#fff1cf; --danger:#b3261e; --danger-bg:#fde7e4;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+/* ===== Shell (leave as is) ===== */
+*{box-sizing:border-box} html,body{margin:0}
+body{font:15px/1.4 var(--font);background:#0000;color:var(--text)}
+html:not(.bare) body{background:#888 linear-gradient(45deg,#8a8a8a 25%,#0000 25% 75%,#8a8a8a 75%) 0 0/24px 24px;min-height:100vh}
+#bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;
+  background:#1d1d1f;color:#f2f2f2;font:13px/1.2 system-ui,sans-serif}
+#bar label{display:flex;gap:4px;align-items:center} #bar select{font:inherit}
+#bar .note{margin-left:auto;background:#ffd54a;color:#222;padding:2px 8px;border-radius:4px;font-weight:600}
+#stage{padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#frame{background:var(--bg);color:var(--text);container:frame/inline-size;overflow:auto;position:relative;display:flex;flex-direction:column;
+  box-shadow:0 2px 24px #0006;border-radius:12px}
+#frame>*{flex:1 0 auto}
+#caption{font:12px system-ui,sans-serif;color:#111;background:#fffc;padding:2px 8px;border-radius:4px}
+html.bare #bar,html.bare #caption{display:none} html.bare #stage{padding:0}
+html.bare #frame{box-shadow:none;border-radius:0;height:auto!important;min-height:100vh;overflow:visible}
+html.squint #frame{filter:blur(6px)}
+/* Touch targets on coarse pointers: 44 px (web), 48 dp (android). */
+[data-pointer=coarse] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:44px;min-width:44px}
+[data-device=android] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:48px;min-width:48px}
+/* Loading: grey blocks for dynamic values only, silent to screen readers, static under reduced motion. */
+.sk{display:inline-block;height:.9em;border-radius:4px;background:var(--skeleton);vertical-align:middle;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Notice levels: three distinct components, each with icon and text. */
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid}
+.notice svg{flex:none;width:20px;height:20px}
+.notice.info{background:var(--info-bg);border-color:var(--info)} .notice.info svg{color:var(--info)}
+.notice.warning{background:var(--warn-bg);border-color:var(--warn)} .notice.warning svg{color:var(--warn)}
+.notice.danger{background:var(--danger-bg);border-color:var(--danger)} .notice.danger svg{color:var(--danger)}
+
+/* ===== SCREEN CSS: the screens' own styles. Use @container frame (...) for widths, not @media. ===== */
+.app{display:flex;flex-direction:column;min-height:100%} .app main{flex:1}
+.app header{padding:16px 16px 8px} .app h1{margin:0;font-size:22px}
+.app main{padding:8px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.label{color:var(--text-2);font-size:13px} .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:10px;border:0;
+  background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600}
+nav.bottom{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--surface)}
+nav.bottom a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--text-2);text-decoration:none;flex:1}
+nav.bottom a[aria-current]{color:var(--accent)}
+@container frame (min-width:800px){ .app main{max-width:720px;margin:0 auto;width:100%} }
+@container frame (min-width:1024px){ nav.bottom{order:-1;justify-content:flex-start;gap:8px;padding:0 16px;border:0;border-bottom:1px solid var(--line)}
+  nav.bottom a{flex:none;flex-direction:row;gap:6px;padding:0 12px;font-size:14px} }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="frame"></div><div id="caption"></div></div>
+<script>
+/* ===== MOCK: what this mockup shows. Edit freely; render.mjs reads it. ===== */
+const MOCK={
+  ticket:'XXX-000',
+  sampleNote:'Sample data, invented',          // shown on every frame and sheet; never present it as computed
+  devices:['phone','tablet','desktop'],        // drop what the product does not have; 'android' for native phones
+  themes:['dark','light'],                     // dark first
+  langs:['en','de'], longestLang:'de',
+  states:['default','loading','empty','error'],// the states the mockup shows, from the brief's state matrix
+  variants:['a'],
+  // Colour pairs for the contrast report: [foreground, background, 'text' | 'non-text'].
+  // Non-text: icons, bars, borders that carry meaning. Decorative dividers are not listed.
+  pairs:[['--text','--bg','text'],['--text-2','--surface','text'],['--on-accent','--accent','text'],
+    ['--text','--warn-bg','text'],['--text','--danger-bg','text'],
+    ['--warn','--warn-bg','non-text'],['--danger','--danger-bg','non-text']],
+  strings:{
+    en:{title:'Items',total:'Total',items:'Recent items',emptyT:'No items yet',emptyB:'Items you add appear here.',
+        add:'Add item',errT:'Items could not be loaded',errB:'Check the connection and try again.',retry:'Try again',
+        loading:'Loading',home:'Home',list:'Items',more:'More'},
+    de:{title:'Einträge',total:'Gesamt',items:'Letzte Einträge',emptyT:'Noch keine Einträge',emptyB:'Einträge, die du hinzufügst, erscheinen hier.',
+        add:'Eintrag hinzufügen',errT:'Einträge konnten nicht geladen werden',errB:'Prüfe die Verbindung und versuche es erneut.',retry:'Erneut versuchen',
+        loading:'Wird geladen',home:'Start',list:'Einträge',more:'Mehr'}
+  },
+  screens:{
+    items(v){
+      const t=v.t, data=[['Lisbon','12'],['Porto','4'],['Madrid','9']];
+      const nav=`<nav class="bottom" aria-label="Main"><a>${v.icon('home')}${t.home}</a><a aria-current="page">${v.icon('list')}${t.list}</a><a>${v.icon('more')}${t.more}</a></nav>`;
+      let body;
+      if(v.state==='loading') body=`<section aria-busy="true"><span class="vh">${t.loading}</span>
+        <div class="card"><div class="label">${t.total}</div><div class="value"><span class="sk" style="width:3ch"></span></div></div>
+        <h2 class="label">${t.items}</h2>
+        <div class="card">${[0,1,2].map(()=>`<div class="row"><span class="sk" style="width:7ch"></span><span class="sk" style="width:2ch"></span></div>`).join('')}</div></section>`;
+      else if(v.state==='empty') body=`<div class="card"><h2 style="margin:0 0 4px;font-size:17px">${t.emptyT}</h2><p class="label">${t.emptyB}</p><button class="btn">${t.add}</button></div>`;
+      else if(v.state==='error') body=`<div class="notice danger" role="alert">${v.icon('danger')}<div><strong>${t.errT}</strong><div>${t.errB}</div></div></div><button class="btn">${t.retry}</button>`;
+      else body=`<div class="card"><div class="label">${t.total}</div><div class="value">25</div></div>
+        <h2 class="label">${t.items}</h2><div class="card">${data.map(([n,c])=>`<div class="row"><span>${n}</span><span class="value" style="font-size:16px">${c}</span></div>`).join('')}</div>`;
+      return `<div class="app"><header><h1>${t.title}</h1></header><main>${body}</main>${nav}</div>`;
+    }
+  }
+};
+
+/* ===== Shell script (leave as is) ===== */
+const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};
+const ICONS={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warning:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  danger:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5M12 16h.01"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const q=new URLSearchParams(location.search);
+const S={screen:q.get('screen')||Object.keys(MOCK.screens)[0],device:q.get('device')||MOCK.devices[0],theme:q.get('theme')||MOCK.themes[0],
+  lang:q.get('lang')||MOCK.langs[0],state:q.get('state')||'default',variant:q.get('variant')||MOCK.variants[0],squint:q.get('squint')==='1'};
+if(q.get('bare')==='1')document.documentElement.classList.add('bare');
+function draw(){
+  const de=document.documentElement, f=document.getElementById('frame'), [w,h,pointer]=DEVICES[S.device];
+  de.dataset.theme=S.theme; de.lang=S.lang; de.classList.toggle('squint',S.squint);
+  Object.assign(f.style,{width:w+'px',height:h+'px'}); f.dataset.device=S.device; f.dataset.pointer=pointer;
+  f.innerHTML=MOCK.screens[S.screen]({...S,t:MOCK.strings[S.lang],icon});
+  document.getElementById('caption').textContent=[MOCK.sampleNote,MOCK.ticket,S.screen,S.device,S.theme,S.lang,S.state,S.variant].join(' · ');
+  try{history.replaceState(null,'','?'+new URLSearchParams({...S,squint:S.squint?'1':'0'}))}catch(e){/* file:// may refuse; fine */}
+}
+function bar(){
+  const sel=(k,opts)=>`<label>${k} <select data-k="${k}">${opts.map(o=>`<option ${o===S[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const b=document.getElementById('bar');
+  b.innerHTML=sel('screen',Object.keys(MOCK.screens))+sel('device',MOCK.devices)+sel('theme',MOCK.themes)+sel('lang',MOCK.langs)
+    +sel('state',MOCK.states)+sel('variant',MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`;
+  b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value; draw()};
+}
+window.MOCK=MOCK; window.DEVICES=DEVICES;
+bar(); draw();
+</script>
+</body>
+</html>
