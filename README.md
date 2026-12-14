@@ -1,6 +1,7 @@
 # paperclip-workflow-skills
 
-Thin wrappers that run [Matt Pocock's skills](https://github.com/mattpocock/skills) inside
+Thin wrappers that run [Matt Pocock's skills](https://github.com/mattpocock/skills), and for design
+[impeccable](https://github.com/pbakaus/impeccable), inside
 [Paperclip](https://github.com/paperclipai/paperclip). Each `pc-*` skill loads one or two of Matt's
 skills unchanged and only says what differs when the work happens on a Paperclip issue instead of
 in a chat: the "user" answers through question cards, the tracker is Paperclip
@@ -27,6 +28,8 @@ The upstream commits the wrappers are written against are listed in
 | `pc-improve-codebase-architecture` | `improve-codebase-architecture` | CTO | Report as artifact, owner picks, then grill |
 | `pc-retro` | `retro` (+ `writing-for-agents`) | CTO | Weekly, proposals as one issue to the owner |
 | `pc-device-qa` | none (own scripts) | QA Engineer | Unlock the Android test device for device work, display off afterwards |
+| `pc-design-brief` | `impeccable` (`shape`, `new-work`, `critique`) | Design Consultant | Brief with a state matrix and an HTML mockup (shared template, rendered to PNG sheets with a contrast and touch-target report), approved by the owner before the build |
+| `pc-design-review` | `impeccable` (`critique`, `audit`, `audit.native`) | Design Consultant | Review of a `ui` ticket against its approved brief, decision by status |
 
 `pc-device-qa` wraps nothing: it carries `scripts/unlock-device.sh`, which unlocks the test device
 with the PIN from the environment variable `TEST_DEVICE_PIN` (a Paperclip secret bound to the QA
@@ -36,6 +39,17 @@ The PIN never appears in the repository, on an issue or in a run log.
 Matt's skills each agent also needs: the ones in the "Wraps" column, plus `codebase-design` (used by
 `tdd` and `improve-codebase-architecture`) and, for the CTO, `grilling` and `domain-modeling`
 (`pc-improve-codebase-architecture` grills through `pc-grill`, so the CTO gets that wrapper too).
+
+The two design skills sit between the third-party design skills and the project. They decide
+when a brief is needed, what it contains and who approves it, and the evidence every result
+carries. They also settle once where the design skills conflict, and add the few rules none of
+them covers. Precedence: the project's `PRODUCT.md`, `DESIGN.md`, `docs/agents/design.md` and ADRs
+win over the two skills, and the skills win over the design skills. The Design Consultant needs
+`impeccable`, `better-colors`, `better-layout`, `better-typography`, `emil-design-eng`,
+`accessibility` and, for web projects, `mobile-native`, each imported at the commit in
+[Sources of rules](#sources-of-rules). It gets both design wrappers, because each reads a section
+of the other: `pc-design-brief` holds the rules, `pc-design-review` holds the evidence and script
+rules.
 
 Review stages are not set by any skill: the review gate
 ([homelab-stacks `paperclip-vps/review-gate`](https://github.com/fahrnertim/homelab-stacks/tree/main/paperclip-vps/review-gate))
@@ -56,6 +70,7 @@ files when you use them directly in a local session, so both behave alike.
 | `docs/agents/issue-tracker.md` | Paperclip as the tracker: specs as issue documents, tickets as child issues, labels | [issue-tracker.md](templates/docs/agents/issue-tracker.md) |
 | `docs/agents/domain.md` | Where the glossary and ADRs live, their format, who decides them | [domain.md](templates/docs/agents/domain.md) |
 | `docs/agents/review.md` | Standards and checklists a review checks against (ours, not Matt's) | [review.md](templates/docs/agents/review.md) |
+| `docs/agents/design.md` | Projects with a UI: design sources, render widths, where review material comes from | [design.md](templates/docs/agents/design.md) |
 
 The rest stays where the repository already keeps it, named in its `AGENTS.md`: the check command,
 code-navigation aids (a code map), test rules, and which paths only the owner may change.
@@ -82,6 +97,23 @@ place for upstream pins.
 | Surgical changes | `skills/pc-implement/SKILL.md`, section "Changes" | Same file and commit, section 3 "Surgical Changes" | Reworded, not copied. Dead code is mentioned in the pull request. Added: what a check or hook reports in a touched file is still ours to fix, and so is a small flaky test, because the project's rules win. "Match existing style" is left to the project's lint and rules. |
 | Not taken: Think Before Coding | none | Same file and commit, section 1 | Asking when unclear is already covered by the question card in `pc-implement` and the ticket's acceptance. "Ask the user in chat" does not apply: in Paperclip the question goes to the owner as a question card. |
 | Not taken: Goal-Driven Execution | none | Same file and commit, section 4 | Covered by Matt's `tdd` (a failing test first) and the ticket's acceptance criteria. |
+
+| Design skills used by `pc-design-brief` and `pc-design-review` | Loaded unchanged | [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) `.claude/skills/impeccable`, commit `b49177d32788f2dc585c42831d845dacf1ebed2c`, Apache-2.0. [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills) `skills/better-{colors,layout,typography}`, commit `267330e1adfc66a718fb65fa6918c1f06d0a689e`, MIT. [`emilkowalski/skills`](https://github.com/emilkowalski/skills) `skills/{emil-design-eng,mobile-native}`, commit `85e8e2363b713506e1d5b6e07a0eb2da66be1bc3`, MIT. [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills) `skills/accessibility`, commit `afa8da942115f2961fdbfa80807ea0b232ff6c00`, MIT | Import each at its commit. Licences and scripts were checked at these commits. The licence text and impeccable's NOTICE must travel with any exported copy. |
+| Method: brief, world, self-critique | `skills/pc-design-brief/SKILL.md`, "Method" | impeccable `reference/shape.md`, `new-work.md`, `critique.md` + `critique-rubric.md` | The questions go to the owner on one question card. Direction comes only from the owner (`DESIGN.md` Direction). Replacing the world needs the owner's request. |
+| Method: review | `skills/pc-design-review/SKILL.md`, "Method" | impeccable `reference/critique.md`, `audit.md`, `audit.native.md`; `accessibility` | Measured against the approved brief, not taste. Judged-only findings never block, and anything outside the brief is a suggestion. One round. |
+| Stance | `skills/pc-design-brief/SKILL.md`, "Rules" | impeccable `SKILL.md` "Modes", `reference/mode-operate.md` ("type, palette, density, and one signature move") | Reworded. Not taken: `frontend-design`'s "distinct identity over restraint" (retired for app work). |
+| Motion | same | `emil-design-eng` `SKILL.md`: the frequency table (no animation at 100+ uses a day), "UI animations should stay under 300ms", "Never use ease-in", "prefers-reduced-motion". impeccable `reference/animate.md` "Set the motion thesis" and its reduced-motion path | Reworded. "No animation is mandatory" is ours. Not taken: `design-taste-frontend`'s required staggered reveals (retired). |
+| Colour format | same | `better-colors` `color-formats.md` ("For a genuinely new color system, `oklch()` is the best default") | The project's token format wins. oklch only for a new colour system the owner opens. |
+| Labels | same | `better-typography` `SKILL.md` "Letter-spacing by size" | Only "if uppercase, then letter-spaced" is taken. Whether to use uppercase is `DESIGN.md`'s call. Not taken: `frontend-design`'s "all caps for labels" tell. |
+| Touch targets | same | impeccable `reference/adapt.md` (44×44 px), `android.md` (48×48 dp), `ios.md` (44×44 pt) | Ours: on the web, the rule applies under `@media (pointer: coarse)`, so desktop layouts may stay denser. |
+| Notice levels | same | Ours: Fahrner Labs design audits, owner decision 2026-12-13 | No design skill has three notice levels. Icon and text on each, safety-relevant output at least a warning. |
+| Status colour | same | `better-colors` `palette-structure.md` ("never the only signal"); impeccable `reference/colorize.md`, `critique-rubric.md` | Ours: one meaning per colour across the product, thresholds written in `DESIGN.md`. |
+| Bottom navigation | same | impeccable `reference/android.md` (3–5 destinations), `ios.md` (2–5, sections never actions) | Ours: at most 5 on every platform, including web phone. |
+| Topic handoffs | same | `better-*` hand topics to `better-accessibility`, `better-motion`, `better-interface`, which are not installed | Mapped to `accessibility`, `emil-design-eng` and impeccable. |
+| State matrix | `skills/pc-design-brief/SKILL.md`, "State matrix" | Ours: owner decision 2026-12-14 | Loading, empty, little data, error, offline or stale, partial, success, status levels. A new screen's mockup shows at least loading, empty and error. |
+| Loading | `skills/pc-design-brief/SKILL.md`, "Rules" | Ours: owner decision 2026-12-14 | The 200 ms delay and 400 ms minimum display are starting values, not measured. Projects confirm or replace them in `DESIGN.md`. |
+| Mockup standard and template | `skills/pc-design-brief/SKILL.md`, "The mockup"; `templates/mockup.html`, `templates/render.mjs` | Ours: owner decision 2026-12-14, from the two mockup styles on the Dive Hub and NomadTrack design contracts (one HTML with URL switches; contact sheets) | One self-contained HTML with switches (screen, device, theme dark first, language, state, variant, squint), invented sample data marked as such, PNG sheets under 10 MB, generated contrast and touch-target report. Tested with Playwright 1.63.0. |
+| Script rules | `skills/pc-design-review/SKILL.md`, "Scripts" | Ours, from the impeccable vetting at `b49177d` (engine 0.1.27): update check, usage pings, `hooks on` writing the shared `~/.claude/settings.json`. The `accessibility` skill's `npm install -g` | Positive list of verbs, environment switches, writes only in the work directory apart from the verified engine cache, no global installs. |
 
 `karpathy-guidelines` itself is not installed as a skill anywhere; only the two rules above are
 taken over.

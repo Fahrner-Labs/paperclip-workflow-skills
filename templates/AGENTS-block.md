@@ -12,3 +12,7 @@ Single-context: glossary in `<path>`, ADRs in `<path>`. See `docs/agents/domain.
 ### Review
 
 Standards and checklists a review checks against. See `docs/agents/review.md`.
+
+### Design (projects with a UI)
+
+Design sources, mockup settings and where review material comes from. See `docs/agents/design.md`.

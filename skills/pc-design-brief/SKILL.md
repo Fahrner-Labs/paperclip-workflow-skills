@@ -1,0 +1,160 @@
+---
+name: pc-design-brief
+description: Design a new screen, or a significant change to one, before it is built. The result is a brief with an HTML mockup rendered at every size, theme and language, approved by the owner. Use when an issue asks for a design brief, or when a `ui` ticket needs one before the build.
+---
+
+# pc-design-brief
+
+Paperclip process for the Design Consultant, before the build. It runs impeccable's `shape`, then
+`new-work`, then `critique`, with the changes below. Where they disagree, this file wins. The
+project's rules win over both: `PRODUCT.md`, `DESIGN.md`, the repository's `AGENTS.md`, the files in
+its `docs/agents/` (above all `design.md`) and its ADRs. So do your instructions.
+
+Loading: call the Skill tool with `impeccable`. If it refuses, find its `SKILL.md` among your
+mounted skills and read it instead. Load `pc-design-review` the same way when you need its
+"Evidence" and "Scripts" sections. Both apply to this skill.
+
+## When a brief is required
+
+A brief is required for a `ui` ticket that adds a screen or changes a significant part of one. Small
+fixes need none: the Product Manager cuts those as `ui` tickets without a brief. **This issue** is
+the brief issue. The **build ticket** is the issue it blocks, or the one its description names.
+
+## Method
+
+1. **Shape** (impeccable `shape`). Facts come from `PRODUCT.md`, `DESIGN.md`, the build ticket and
+   its spec. Ask the owner only about decisions those leave open. All of your questions go on one
+   `ask_user_questions` card (resolver `human_only`, continuation `wake_assignee`). Put your
+   recommended answer first. Then set this issue to `in_review` and end the run.
+2. **New-work** (impeccable `new-work`). The visual world is the one in `DESIGN.md`, including its
+   Direction section, so preserve it. A screen inside it inherits it. Expand the world only where
+   the build ticket needs something it does not cover, and name each expansion in the brief.
+   Replacing the world takes the owner's explicit request. Direction (references, adjectives,
+   signature move) always comes from the owner. If `DESIGN.md` has none, ask for it in step 1.
+3. **Mockup**, then render it (below).
+4. **Critique** (impeccable `critique` with its rubric) on your own sheets, with the squint toggle for the loud-element test. Fix what it finds
+   and render again, until no finding labelled *measured* or *seen* is left open. Record what
+   remains in the brief.
+5. **Submit for approval** (below).
+
+## State matrix
+
+Every brief lists the screen's states, and the review checks the build against this list:
+**loading, empty, little data, error, offline or stale, partial, success**, plus the status levels
+**good, warning and danger** where the product has them. For each state, say what the person sees
+and can do, or why the state cannot happen. A new screen's mockup shows at least loading, empty
+and error, besides the default. Long content (the longest realistic text and the largest realistic
+counts, in the language with the longest strings) is a state of the mockup as well.
+
+## The mockup
+
+Start from this skill's templates: copy `templates/mockup.html` and `templates/render.mjs` into
+`docs/design/<build-ticket>/` (for example `docs/design/FAH-29/`). Edit only the blocks the template
+marks: tokens, screen CSS and the `MOCK` configuration.
+
+- **One self-contained HTML** that opens by double click. Inline CSS, the project's token names and
+  values from its token source, and no network access or other files. Fonts are embedded as `data:`
+  URIs or fall back to the stack in the tokens.
+- **Switches** (toolbar and URL): screen, device (phone; tablet and desktop where the product has
+  them; `android` for native phones), theme (light and dark, dark first), UI language, state (from
+  the matrix), variant, and the **squint toggle**, a blur filter for the loud-element test.
+- **Sample data** is realistic and marked as invented on every frame and sheet. It is never
+  presented as computed.
+- **Render** with `node render.mjs mockup.html <out-dir>`, with `<out-dir>` outside the repository.
+  Playwright comes from the project's pinned dev dependency. A project without a JS toolchain keeps
+  one `docs/design/package.json` with an exact Playwright version and its lockfile. The script
+  renders the default state at every device, theme, language and variant, and every other state on
+  the phone in both themes and the longest language. It writes:
+  - **PNG sheets**, each under 10 MB (it splits larger ones);
+  - **`report.md`**: contrast for every colour pair in `MOCK.pairs` in both themes (text 4.5:1,
+    non-text 3:1), measured touch targets (44 px web, 48 dp Android), and a coverage line.
+- **Fix every contrast and touch-target failure the report lists** before you submit (exit code 2
+  means failures). A failure you keep needs a reason in the brief.
+- The HTML, `render.mjs` (and `docs/design/package.json`, if used) go into one pull request under
+  the repository's rules. Attach the HTML, the sheets and `report.md` to this issue; they are not
+  committed.
+
+If rendering fails or Playwright is missing, write on this issue what is missing and stop. Leave the
+issue `in_progress`, and never send a brief without sheets and report.
+
+## The brief
+
+Issue document `brief`, in this order:
+
+1. **User and task:** who uses the screen and for what, quoted from or pointing to `PRODUCT.md`. Add
+   the impeccable mode of the screen (see "Rules").
+2. **Decisions it relies on:** each `DESIGN.md` decision the screen touches, with its status
+   (fixed, reopened or open). For a reopened or open one, give the position the mockup takes as a
+   proposal. The approval question names it.
+3. **Mockup:** the pull request, the path, the attached HTML, the sheets and `report.md`.
+4. **State matrix** (above).
+5. **Native equivalents** (only for platforms in `PRODUCT.md`): a table of each element of the
+   mockup against its Compose (Material 3) or SwiftUI component, or "custom" with a reason.
+6. **Rules:** each universal rule below, with how the mockup meets it or why it does not apply.
+7. **Critique:** what remains from step 4, each finding with its evidence label.
+8. **Skills used** and **coverage** ("Evidence" in `pc-design-review`).
+
+## Approval
+
+One `ask_user_questions` card (resolver `human_only`, continuation `wake_assignee`), never
+`request_confirmation` (see the README). It has one required single-select question that names the
+`brief` revision, the sheets and every proposal from section 2. The answer comes after merging
+the mockup pull request. The options are "Yes" and "No, not yet", with free text on for what is
+missing. Then set this issue to `in_review` and end the run.
+
+- **Yes:** check the pull request. If it is merged, set this issue to `done`, and the build ticket
+  can start. If it is still open, say so in a comment and ask again.
+- **No, or a comment instead:** revise the brief, render again, attach the new sheets and report, and ask
+  again with the new revision.
+
+## Rules
+
+These are the decisions where layer-1 skills conflict, and the universal rules they do not fully
+cover. The project's `DESIGN.md`, `docs/agents/design.md` and ADRs win over them, and they win
+over layer-1 skills. The sources are in the README, section "Sources of rules". `pc-design-review`
+checks the build against the same rules.
+
+**Conflict decisions:**
+
+- **Stance:** the impeccable mode decides per surface. App screens are Operate, marketing pages are
+  Persuade, and long text is Read. On an Operate screen the world lends only type, palette, density
+  and one signature move. Layout, navigation and controls stay the platform's standard ones.
+- **Motion:** for app UI, follow `emil-design-eng`. UI animations stay under 300 ms, use ease-out,
+  and are left out for actions used 100+ times a day. Each animation needs a thesis (impeccable
+  `animate`), and no animation is mandatory. `prefers-reduced-motion` always has an intentional
+  path that keeps state changes legible.
+- **Colour format:** use the project's token format and values. `better-colors`' oklch default
+  applies only when the owner opens a new colour system.
+- **Labels:** `DESIGN.md` decides whether labels are uppercase. Uppercase labels are letter-spaced
+  (`better-typography`).
+
+**Universal rules:**
+
+- **Touch targets:** at least 44×44 CSS px on coarse pointers (web, under
+  `@media (pointer: coarse)`), 48×48 dp on Android and 44×44 pt on iOS.
+- **Notice levels:** info, warning and danger are three distinct components, each with an icon and
+  text. Safety-relevant output, such as limits or out-of-range values, is at least a warning.
+- **Status colour:** each colour has one meaning across the product and always comes with an icon,
+  text or shape. Its thresholds are written in `DESIGN.md`.
+- **Bottom navigation:** at most 5 destinations on every platform, web phone included. They are
+  destinations, never actions.
+- **Loading:** projects may add numbers in `DESIGN.md`.
+  - **Skeleton by default** for content with a known structure and a perceptible load time. Static
+    labels (section titles, field labels, column heads, tab names, buttons) render as real text.
+    Dynamic values, names, dates and list items are grey blocks only, sized roughly like the real
+    content so nothing jumps. No placeholder digits, no lorem text.
+  - **Safety-relevant values** (limits, dive values, visa days) never show a placeholder number,
+    and no status reads "all clear" or "good" while loading.
+  - **Exceptions:**
+    - Very fast loads show nothing. Use a delay before showing and a minimum display time; about
+      200 ms and 400 ms are starting values, not measured, and the project confirms them.
+    - Actions use the button's pending state.
+    - Long measurable jobs (import, sync) use a progress bar with text.
+    - Data already on screen stays visible and refreshes quietly.
+    - Local-first data that loads in milliseconds needs no skeleton.
+  - **Accessibility:** the area is marked busy (`aria-busy` or the platform equivalent) with a
+    visually hidden "Loading" text. The blocks themselves are silent. The pulse is static under
+    reduced motion. The template's `.sk` and `.vh` classes do this.
+
+Topics the `better-*` skills hand to siblings we don't have: accessibility goes to `accessibility`,
+and motion and interface go to `emil-design-eng` and impeccable.
