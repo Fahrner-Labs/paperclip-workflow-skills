@@ -28,7 +28,8 @@ mounted skills and read it instead.
   - a change that makes checks pass by changing how they run: fewer workers, sequential lanes,
     added retries, raised timeouts, skipped or disabled tests, loosened assertions;
   - a claim in the pull request or on the issue that a failure is caused by the environment
-    (load, other runs, the network, CI) without command output that shows it.
+    (load, other runs, the network, CI) without command output that shows it;
+  - a runtime permission requested before the user action that needs it.
 - **Sub-agents (step 4):** if your runtime cannot start sub-agents, run the two axes one after the
   other and keep their notes apart.
 - **Report (step 5):** the full two-axis report goes on the issue (a comment, or the issue document
@@ -41,7 +42,9 @@ mounted skills and read it instead.
 Decide in the same update as your comment, by status, never by reassigning:
 
 - `done` with a comment starting "Approved:" when no hard standards violation and no missing or
-  wrong spec requirement remains. Judgement-call smells alone do not block; list them.
+  wrong spec requirement remains. Judgement-call smells alone do not block; list them. When the
+  owner's stage comes next (no design review follows), first mark the pull request ready
+  (`gh pr ready <number>`) and say so in the comment.
 - `in_progress` with a comment starting "Changes requested:" otherwise, each finding with what
   would resolve it.
 

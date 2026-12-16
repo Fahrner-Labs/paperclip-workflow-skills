@@ -11,6 +11,13 @@ skills.
 - `<file>`: `<the design-system spec or other standards, e.g. docs/spec/design-system.md>`
 - ADRs in `<path>` that bind the design.
 
+## Design contract
+
+- Screen register: `<docs/design/screens.md>`
+- Kit (shared components, names as in code): `<e.g. docs/design/components.md>`; the gate check
+  that fails on raw platform components in screens: `<command or test name>`
+- Mappings from mockup to code: `<e.g. docs/design/icons.md>`
+
 ## Mockups
 
 Built from `pc-design-brief`'s `templates/mockup.html` and `render.mjs`.
@@ -26,5 +33,8 @@ Built from `pc-design-brief`'s `templates/mockup.html` and `render.mjs`.
 
 Where the screenshots or device captures on a `ui` ticket come from, and who attaches them:
 `<e.g. the capture script and its command; QA Engineer for Android device captures>`
+
+Fidelity captures of the running app, including a scrolled state of each top-level screen:
+`<the capture command or the QA device pass>`
 
 Accessibility checks: `<the pinned axe dev dependency and its command>`
