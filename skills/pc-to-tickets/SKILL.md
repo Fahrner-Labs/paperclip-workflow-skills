@@ -19,6 +19,10 @@ user-invoked, find its `SKILL.md` among your mounted skills and read it instead.
 - **Epics:** this issue is the epic. Every child is a vertical slice that can be merged on its own.
   Work that only makes sense together stays one ticket or goes behind a feature flag. Never plan a
   shared integration branch; if a wide refactor seems to need one, ask the owner.
+- **Redesign of several screens:** the first ticket builds the kit (`pc-design-brief`, "The design
+  contract"). After the first two screen tickets comes one ticket assigned to the owner, "Install
+  the build and check <screens>", which blocks the remaining screen tickets. Each screen ticket
+  names its rows in the screen register.
 
 ## Quiz the owner (Matt's step 4)
 

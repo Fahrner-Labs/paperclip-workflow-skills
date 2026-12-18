@@ -87,6 +87,14 @@ const MOCK={
   themes:['dark','light'],                     // dark first
   langs:['en','de'], longestLang:'de',
   states:['default','loading','empty','error'],// the states the mockup shows, from the brief's state matrix
+  // Where each state comes from: 'exists: <file or route>' (the app has it today), 'new' (this design adds it)
+  // or 'unreachable: <reason>' (shown disabled in the switch, not rendered). render.mjs fails on a state without one.
+  stateSources:{default:'new',loading:'new',empty:'new',error:'new'},
+  // The approved kit, as computed CSS per selector ('height' and 'width' are the element's box). render.mjs checks
+  // every rendered frame against it. Leave empty when there is no approved kit yet.
+  kit:{'.btn':{'border-radius':'10px'}},
+  // Deliberate deviations from the kit: '<selector> <property>': '<kit value> to <new value>, because <reason>'.
+  kitChanges:{},
   variants:['a'],
   // Colour pairs for the contrast report: [foreground, background, 'text' | 'non-text'].
   // Non-text: icons, bars, borders that carry meaning. Decorative dividers are not listed.
@@ -138,11 +146,16 @@ function draw(){
   document.getElementById('caption').textContent=[MOCK.sampleNote,MOCK.ticket,S.screen,S.device,S.theme,S.lang,S.state,S.variant].join(' · ');
   try{history.replaceState(null,'','?'+new URLSearchParams({...S,squint:S.squint?'1':'0'}))}catch(e){/* file:// may refuse; fine */}
 }
+function stateSel(){
+  const src=s=>(MOCK.stateSources||{})[s]||'source missing';
+  return `<label>state <select data-k="state">${MOCK.states.map(o=>{const why=src(o), off=why.startsWith('unreachable');
+    return `<option value="${o}" title="${why}" ${off?'disabled':''} ${o===S.state?'selected':''}>${o} (${why.split(':')[0]})</option>`}).join('')}</select></label>`;
+}
 function bar(){
   const sel=(k,opts)=>`<label>${k} <select data-k="${k}">${opts.map(o=>`<option ${o===S[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
   const b=document.getElementById('bar');
   b.innerHTML=sel('screen',Object.keys(MOCK.screens))+sel('device',MOCK.devices)+sel('theme',MOCK.themes)+sel('lang',MOCK.langs)
-    +sel('state',MOCK.states)+sel('variant',MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`;
+    +stateSel()+sel('variant',MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`;
   b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value; draw()};
 }
 window.MOCK=MOCK; window.DEVICES=DEVICES;

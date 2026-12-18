@@ -15,6 +15,11 @@ smell baseline. A documented rule here always wins over the baseline.
 Tooling already enforces these; skip them in a review: `<e.g. lint, types, formatting, the CI
 check command>`.
 
+## Draft pull requests
+
+Pull requests open as drafts. The last agent review stage marks them ready for the owner
+(`pc-implement`, `pc-code-review`, `pc-design-review`).
+
 ## Where the review goes
 
 The full review goes on the Paperclip issue; the pull request gets one short comment with the

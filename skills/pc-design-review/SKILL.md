@@ -24,13 +24,19 @@ mounted skills and read it instead. Read the "Rules" section of `pc-design-brief
 - **The material:** the screenshots or device captures attached to this issue, from the source
   `docs/agents/design.md` names. Also the pull request's branch as pushed (for CSS, tokens and
   components). Missing material is a finding of its own: request changes and name what is missing.
+- **Fidelity material** is a capture of the running app (device or browser). Goldens and previews
+  show only the parts under test, so they back details but never a fidelity verdict. A screen with
+  a header, navigation or another edge component also needs a capture scrolled with content under
+  it.
   Never review from memory or from a local build you made up.
 
 ## Method
 
-1. **Brief, element by element:** for each element and render of the brief, compare the build with
-   the mockup. A difference is a finding unless the pull request explains it and the explanation
-   holds.
+1. **Fidelity, screen by screen:** for each screen-register row the ticket touches, plus the shared
+   chrome (header, navigation, buttons, icons) on every screen in the material, compare the capture
+   with the approved mockup element by element. Give each screen a verdict: *matches*, *deviates*
+   or *not redesigned*, in one table in the report. A difference is a finding unless the pull request
+   explains it and the explanation holds.
 2. **State matrix:** check each state in the brief's state matrix against the build. A state the
    build does not handle as the brief says is a deviation. A state the material does not show is
    named in the coverage line.
@@ -39,7 +45,11 @@ mounted skills and read it instead. Read the "Rules" section of `pc-design-brief
    use the `accessibility` skill. Run axe through the project's pinned dev dependency, or through
    `npx` with an exact version inside the project.
 5. **Rules:** check each rule in the "Rules" section of `pc-design-brief`, and each rule of the
-   project.
+   project. A raw platform component where a kit component exists is a breach.
+
+**Release fidelity pass:** when an issue asks for one before a release candidate, walk the whole
+screen register on captures of the release build, with the same verdicts. Every row gets a verdict
+or appears in the coverage line with its reason.
 
 ## Findings and decision
 
@@ -59,7 +69,9 @@ The report goes on this issue: a comment, or the issue document `design-review` 
 the pull request goes one short comment: the verdict, the number of blocking findings and a link to
 the issue. Decide in the same update, by status, never by reassigning:
 
-- `done` with a comment starting "Approved:" when no blocking finding remains.
+- `done` with a comment starting "Approved:" when no blocking finding remains. When the owner's
+  stage comes next, first mark the pull request ready (`gh pr ready <number>`) and say so in the
+  comment.
 - `in_progress` with a comment starting "Changes requested:" otherwise. Give each blocking finding
   with what would resolve it.
 

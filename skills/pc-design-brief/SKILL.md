@@ -20,6 +20,22 @@ A brief is required for a `ui` ticket that adds a screen or changes a significan
 fixes need none: the Product Manager cuts those as `ui` tickets without a brief. **This issue** is
 the brief issue. The **build ticket** is the issue it blocks, or the one its description names.
 
+## The design contract
+
+A redesign keeps three things current, at the paths `docs/agents/design.md` names:
+
+- **Screen register** (default `docs/design/screens.md`): one row per screen, dialog, sheet and
+  reachable state of the app, with its approved mockup or `none`, and a status. The mockup pull
+  request updates the rows this brief covers. A screen whose row says `none` gets its own approved
+  frame before it is built.
+- **Kit:** the shared components every screen uses, at least the icon set, header, navigation and
+  buttons, named as in code and with their values. A redesign of several screens draws and builds
+  the kit first. The project's gate check fails on a raw platform component in a screen where a kit
+  component exists; `docs/agents/design.md` names that check.
+- **Mappings** from the mockup to code (icons, tokens, components): each row says what it was
+  compared with. `exact` means equal to the approved mockup's drawing, shown side by side with the
+  new one.
+
 ## Method
 
 1. **Shape** (impeccable `shape`). Facts come from `PRODUCT.md`, `DESIGN.md`, the build ticket and
@@ -46,6 +62,11 @@ and can do, or why the state cannot happen. A new screen's mockup shows at least
 and error, besides the default. Long content (the longest realistic text and the largest realistic
 counts, in the language with the longest strings) is a state of the mockup as well.
 
+Each state also has a **source**: `exists: <file or route>` when the app has it today, `new` when
+this design adds it, or `unreachable: <reason>`. Write them into `MOCK.stateSources`. The state
+switch shows unreachable states disabled with the reason, and `render.mjs` fails on a state without
+a source.
+
 ## The mockup
 
 Start from this skill's templates: copy `templates/mockup.html` and `templates/render.mjs` into
@@ -66,10 +87,14 @@ marks: tokens, screen CSS and the `MOCK` configuration.
   renders the default state at every device, theme, language and variant, and every other state on
   the phone in both themes and the longest language. It writes:
   - **PNG sheets**, each under 10 MB (it splits larger ones);
-  - **`report.md`**: contrast for every colour pair in `MOCK.pairs` in both themes (text 4.5:1,
-    non-text 3:1), measured touch targets (44 px web, 48 dp Android), and a coverage line.
-- **Fix every contrast and touch-target failure the report lists** before you submit (exit code 2
-  means failures). A failure you keep needs a reason in the brief.
+  - **`report.md`**: state sources, the kit check, contrast for every colour pair in `MOCK.pairs`
+    in both themes (text 4.5:1, non-text 3:1), measured touch targets (44 px web, 48 dp Android),
+    and a coverage line.
+- **Kit check:** once a kit is approved, `MOCK.kit` holds its values per selector (radius, height,
+  size, colour), and every deliberate deviation goes into `MOCK.kitChanges` as "kit value to new
+  value, because …". The report lists each deviation; one without a recorded reason fails.
+- **Fix every failure the report lists** before you submit (exit code 2 means failures). A
+  contrast or touch-target failure you keep needs a reason in the brief.
 - The HTML, `render.mjs` (and `docs/design/package.json`, if used) go into one pull request under
   the repository's rules. Attach the HTML, the sheets and `report.md` to this issue; they are not
   committed.
@@ -81,24 +106,29 @@ issue `in_progress`, and never send a brief without sheets and report.
 
 Issue document `brief`, in this order:
 
-1. **User and task:** who uses the screen and for what, quoted from or pointing to `PRODUCT.md`. Add
+1. **Decision log:** every decision on this design, with what was decided, by whom, when and where
+   (card or comment). A decision relayed from a chat goes in during the run that receives it. An
+   open question lives in one place only: the current card.
+2. **User and task:** who uses the screen and for what, quoted from or pointing to `PRODUCT.md`. Add
    the impeccable mode of the screen (see "Rules").
-2. **Decisions it relies on:** each `DESIGN.md` decision the screen touches, with its status
+3. **Decisions it relies on:** each `DESIGN.md` decision the screen touches, with its status
    (fixed, reopened or open). For a reopened or open one, give the position the mockup takes as a
    proposal. The approval question names it.
-3. **Mockup:** the pull request, the path, the attached HTML, the sheets and `report.md`.
-4. **State matrix** (above).
-5. **Native equivalents** (only for platforms in `PRODUCT.md`): a table of each element of the
+4. **Mockup:** the pull request, the path, the attached HTML, the sheets and `report.md`.
+5. **State matrix** (above).
+6. **Native equivalents** (only for platforms in `PRODUCT.md`): a table of each element of the
    mockup against its Compose (Material 3) or SwiftUI component, or "custom" with a reason.
-6. **Rules:** each universal rule below, with how the mockup meets it or why it does not apply.
-7. **Critique:** what remains from step 4, each finding with its evidence label.
-8. **Skills used** and **coverage** ("Evidence" in `pc-design-review`).
+7. **Rules:** each universal rule below, with how the mockup meets it or why it does not apply.
+8. **Critique:** what remains from step 4, each finding with its evidence label.
+9. **Skills used** and **coverage** ("Evidence" in `pc-design-review`).
 
 ## Approval
 
 One `ask_user_questions` card (resolver `human_only`, continuation `wake_assignee`), never
 `request_confirmation` (see the README). It has one required single-select question that names the
-`brief` revision, the sheets and every proposal from section 2. The answer comes after merging
+`brief` revision, the sheets and every proposal from the "Decisions it relies on" section. The
+question lists what the approval covers (screens, states, kit changes, mappings, by name) and says
+that whatever is not listed stays unapproved. The answer comes after merging
 the mockup pull request. The options are "Yes" and "No, not yet", with free text on for what is
 missing. Then set this issue to `in_review` and end the run.
 
@@ -136,6 +166,8 @@ checks the build against the same rules.
   text. Safety-relevant output, such as limits or out-of-range values, is at least a warning.
 - **Status colour:** each colour has one meaning across the product and always comes with an icon,
   text or shape. Its thresholds are written in `DESIGN.md`.
+- **Permissions:** a runtime permission is requested at the moment of the user action that needs
+  it. For each permission the screen touches, the brief names that action.
 - **Bottom navigation:** at most 5 destinations on every platform, web phone included. They are
   destinations, never actions.
 - **Loading:** projects may add numbers in `DESIGN.md`.

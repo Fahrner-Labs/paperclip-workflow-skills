@@ -36,6 +36,8 @@ marked user-invoked, find that skill's `SKILL.md` among your mounted skills and 
   not into the diff; remove only what your own change made unused. Two exceptions: whatever a
   check or hook reports in a file you touched is yours to fix (the project's rules win), and so is
   a small flaky test (see "Failing or flaky checks").
+- **Permissions:** request a runtime permission in the code path of the user action that needs
+  it.
 - **Origin of these rules:** the upstream sources and pinned commits are listed in the skills
   repository's README, section "Sources of rules".
 
@@ -56,7 +58,10 @@ A failing check is a bug in the code or in the test until you have evidence othe
 ## Hand-off
 
 1. Green checks, everything pushed.
-2. Open the pull request under the repository's rules.
+2. Open the pull request as a **draft** (`gh pr create --draft`) under the repository's rules.
+   The last agent reviewer marks it ready, so the owner cannot merge it before the reviews are
+   done. When the issue comes back to you after that, set the pull request to draft again
+   (`gh pr ready --undo <number>`) before you push.
 3. Only then set the issue to `in_review`. Without an open pull request the review gate sends it
    straight back.
 
