@@ -62,6 +62,8 @@ A failing check is a bug in the code or in the test until you have evidence othe
    The last agent reviewer marks it ready, so the owner cannot merge it before the reviews are
    done. When the issue comes back to you after that, set the pull request to draft again
    (`gh pr ready --undo <number>`) before you push.
+   If the issue has no agent review stage after yours, mark the pull request ready yourself
+   (`gh pr ready <number>`) before you hand the issue to the owner, and say so in your comment.
 3. Only then set the issue to `in_review`. Without an open pull request the review gate sends it
    straight back.
 
