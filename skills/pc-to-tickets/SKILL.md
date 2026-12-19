@@ -38,11 +38,16 @@ again.
   it is still open, comment that and ask again, so the owner's next answer wakes you again.
 - The tracker is Paperclip. Create one child issue per ticket in dependency order, blockers first:
   `parentId` = this issue, the same project, `blockedByIssueIds` for the blocking edges, assigned to
-  the implementing agent (Software Engineer). Status `todo` if the ticket has no open blocker,
-  otherwise `blocked` with the blockers in `blockedByIssueIds`. `backlog` is only for work nobody has
-  planned yet (for example a ticket to be re-cut before it starts), never for a ticket that waits for
-  another one. Body: Matt's issue template, a link to this issue's `spec` document, and the line
+  the implementing agent (Software Engineer). Status `todo`, also for a ticket that waits for
+  another one: a `todo` ticket with an open blocker gets no run, and Paperclip wakes its assignee
+  when the last blocker is `done`. `blocked` is only for a ticket that waits for an owner action;
+  `backlog` only for work nobody has planned yet (for example a ticket to be re-cut before it
+  starts). Body: Matt's issue template, a link to this issue's `spec` document, and the line
   "Implement with the `pc-implement` skill."
+- The "Blocked by" line of each body names exactly the tickets in its `blockedByIssueIds`.
+  `blockedByIssueIds` replaces the whole list, so send the complete list on every change. After
+  publishing, read every ticket back and compare the line with its blockers; fix any difference
+  before you report.
 - Don't restate process rules from the skills or `docs/agents/` in a ticket (draft pull requests,
   review stages), and don't write a status into the description ("Backlog, not started"). A shortened
   copy drops the exceptions and then overrides the full rule; the status field says the status.
