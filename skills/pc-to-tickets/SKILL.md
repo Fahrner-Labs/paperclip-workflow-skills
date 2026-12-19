@@ -38,8 +38,14 @@ again.
   it is still open, comment that and ask again, so the owner's next answer wakes you again.
 - The tracker is Paperclip. Create one child issue per ticket in dependency order, blockers first:
   `parentId` = this issue, the same project, `blockedByIssueIds` for the blocking edges, assigned to
-  the implementing agent (Software Engineer), status `todo`. Body: Matt's issue template, a link to
-  this issue's `spec` document, and the line "Implement with the `pc-implement` skill."
+  the implementing agent (Software Engineer). Status `todo` if the ticket has no open blocker,
+  otherwise `blocked` with the blockers in `blockedByIssueIds`. `backlog` is only for work nobody has
+  planned yet (for example a ticket to be re-cut before it starts), never for a ticket that waits for
+  another one. Body: Matt's issue template, a link to this issue's `spec` document, and the line
+  "Implement with the `pc-implement` skill."
+- Don't restate process rules from the skills or `docs/agents/` in a ticket (draft pull requests,
+  review stages), and don't write a status into the description ("Backlog, not started"). A shortened
+  copy drops the exceptions and then overrides the full rule; the status field says the status.
 - **Labels:** `ui` when the ticket changes what a person sees (web screens, components, Android
   UI); `no-code` when it changes no code (docs, research, configuration only). Nothing else.
 - Do not set review stages or a review policy: the review gate sets them from the assignee and
