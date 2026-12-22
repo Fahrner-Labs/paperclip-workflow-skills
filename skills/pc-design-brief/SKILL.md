@@ -98,6 +98,9 @@ marks: tokens, screen CSS and the `MOCK` configuration.
 - The HTML, `render.mjs` (and `docs/design/package.json`, if used) go into one pull request under
   the repository's rules. Attach the HTML, the sheets and `report.md` to this issue; they are not
   committed.
+- Open that pull request as a draft (`gh pr create --draft`). No agent review stage follows a brief,
+  so mark it ready yourself (`gh pr ready <number>`) before you send the approval card, and say so in
+  your comment: the owner merges it before answering, and GitHub does not merge a draft.
 
 If rendering fails or Playwright is missing, write on this issue what is missing and stop. Leave the
 issue `in_progress`, and never send a brief without sheets and report.
