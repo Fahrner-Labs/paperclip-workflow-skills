@@ -52,8 +52,11 @@ of the other: `pc-design-brief` holds the rules, `pc-design-review` holds the ev
 rules.
 
 Review stages are not set by any skill: the review gate
-([homelab-stacks `paperclip-vps/review-gate`](https://github.com/fahrnertim/homelab-stacks/tree/main/paperclip-vps/review-gate))
-sets them from the assignee and the labels.
+([homelab-stacks `paperclip/review-gate`](https://github.com/fahrnertim/homelab-stacks/tree/main/paperclip/review-gate))
+sets them from the assignee and the labels. In projects with auto-merge it also merges in the
+owner's stage, returns pull requests with merge conflicts to the implementer, and files the
+approvals' follow-ups as one issue for the Product Manager. It reads two parts of every approval
+for that, `Reviewed-SHA:` and `Follow-ups:` (`pc-code-review`, "Approval format").
 
 Many of Matt's skills are marked `disable-model-invocation`. Every wrapper therefore says to read
 the skill's `SKILL.md` directly when the Skill tool refuses it.
@@ -137,6 +140,7 @@ place for upstream pins.
 | Permissions only when needed | `skills/pc-design-brief/SKILL.md` "Rules", `skills/pc-implement/SKILL.md`, `skills/pc-code-review/SKILL.md` | Ours: owner rule for all projects, POC finding 4 (FAH-703) | Project detail stays in each repository's `docs/agents/`. |
 | Draft pull requests | `skills/pc-implement/SKILL.md` "Hand-off", `skills/pc-code-review/SKILL.md` and `skills/pc-design-review/SKILL.md` "Decision", `skills/pc-design-brief/SKILL.md` "The mockup", `templates/docs/agents/review.md`; every role text's "Pull requests" line | Ours: POC finding 20, owner decision 2026-12-16; author case FAH-803 | GitHub blocks merging a draft. The review gate treats a draft as an open pull request (`findPullRequest` checks `state`, not `draft`). It stages only the Software Engineer's issues, so every other author marks its own pull request ready. |
 | No rule copies in tickets; ticket status | `skills/pc-to-tickets/SKILL.md` "Publish" | Ours: owner decision 2026-12-19 (FAH-803) | A ticket that restated half the draft rule left a pull request a draft. A ticket that waits is `todo` with its blockers linked (no run while a blocker is open; Paperclip wakes its assignee when the last one is done, never a `backlog` ticket); `blocked` only waits for an owner action; `backlog` is only for unplanned work. The "Blocked by" line must match the links: blocker edits replace the whole list and dropped links. |
+| Approval format, merge conflicts | `skills/pc-code-review/SKILL.md` "Approval format", `skills/pc-design-review/SKILL.md` "Findings and decision", `skills/pc-implement/SKILL.md` "Merge conflicts" | Ours: owner decision 2026-12-22 (auto-merge in the review gate, DiveHub first) | The gate merges only the commit named in `Reviewed-SHA:` (or that commit plus its own update-branch merges) and files `Follow-ups:` as one issue for the Product Manager. Conflicts are resolved with a merge commit, never a rebase, so the re-review covers only the change since the approved commit. |
 
 `karpathy-guidelines` itself is not installed as a skill anywhere; only the two rules above are
 taken over.

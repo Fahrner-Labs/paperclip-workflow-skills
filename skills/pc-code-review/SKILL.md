@@ -42,10 +42,30 @@ mounted skills and read it instead.
 Decide in the same update as your comment, by status, never by reassigning:
 
 - `done` with a comment starting "Approved:" when no hard standards violation and no missing or
-  wrong spec requirement remains. Judgement-call smells alone do not block; list them. When the
-  owner's stage comes next (no design review follows), first mark the pull request ready
-  (`gh pr ready <number>`) and say so in the comment.
+  wrong spec requirement remains. Judgement-call smells alone do not block; list them under
+  "Follow-ups" (below). When the owner's stage comes next (no design review follows), first mark the
+  pull request ready (`gh pr ready <number>`) and say so in the comment.
 - `in_progress` with a comment starting "Changes requested:" otherwise, each finding with what
   would resolve it.
 
 Paperclip then hands the issue to the next stage or back to the implementer.
+
+## Approval format
+
+The review gate reads the approval comment and may merge the pull request without the owner
+(auto-merge, per project). It merges only the exact commit you approved, so the "Approved:" comment
+carries two machine-read parts, each exactly as shown:
+
+- A line `Reviewed-SHA: <sha>` with the full 40-character commit you reviewed:
+  `git rev-parse origin/<head>` after the fetch in step 1. If the branch moved while you reviewed,
+  fetch again and review the new commits before you approve.
+- Non-blocking notes (judgement-call smells, polish, an idea for later) as a list directly under a
+  line `Follow-ups:`, one note per line starting with `- `, each with the file and what to change.
+  Write `- none` when there are none. After the merge the gate files them as one issue for the
+  Product Manager to triage. Anything that blocks never goes there: it is "Changes requested:".
+
+**Re-review after a merge conflict.** When the issue comes back to you after the gate returned it
+for a merge conflict ("Review gate: merge conflict" on the issue), review what changed since your
+last `Reviewed-SHA`: the conflict resolution in the merge commit (`git show --remerge-diff <merge>`)
+and every non-merge commit since (`git log --no-merges -p <old-sha>..origin/<head>`). The rest was
+approved before. Approve the new head with a new `Reviewed-SHA`.

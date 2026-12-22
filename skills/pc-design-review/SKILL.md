@@ -71,7 +71,10 @@ the issue. Decide in the same update, by status, never by reassigning:
 
 - `done` with a comment starting "Approved:" when no blocking finding remains. When the owner's
   stage comes next, first mark the pull request ready (`gh pr ready <number>`) and say so in the
-  comment.
+  comment. The comment carries the two machine-read parts of `pc-code-review`'s "Approval format":
+  a line `Reviewed-SHA: <sha>` with the full commit whose build you reviewed, and the notes and
+  suggestions as a list under `Follow-ups:` (suggestions start with `[suggestion]`, so the triage
+  can take product changes to the owner). With auto-merge the owner may never read the review.
 - `in_progress` with a comment starting "Changes requested:" otherwise. Give each blocking finding
   with what would resolve it.
 

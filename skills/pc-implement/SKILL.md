@@ -70,6 +70,19 @@ A failing check is a bug in the code or in the test until you have evidence othe
 If you cannot finish (a failing check you cannot fix, a missing tool, an unclear requirement), ask
 the owner (below) and never move the issue to review. Never skip a check or hook to get there.
 
+## Merge conflicts
+
+When the review gate returns the issue because the pull request no longer merges ("Review gate:
+merge conflict"):
+
+1. Set the pull request to draft (`gh pr ready --undo <number>`).
+2. `git fetch` and merge the base into your branch with a merge commit
+   (`git merge origin/<base>`). Never rebase and never force-push: the reviewer checks only what
+   changed since the commit they approved, and that needs the history intact.
+3. Resolve each conflict so both sides' intent survives; if that needs a decision the ticket does
+   not cover, ask the owner (below). Run the checks, push, say in a comment which files conflicted
+   and how you resolved them, then set the issue to `in_review` again.
+
 ## Questions to the owner
 
 One `ask_user_questions` card (resolver `human_only`, continuation `wake_assignee`) with what you
