@@ -17,6 +17,12 @@ mounted skills and read it instead.
   `gh pr list --head <branch>`). Review the branch as pushed: the diff is
   `git diff --merge-base origin/<base> origin/<head>` after a fetch, not your local working tree.
   No pull request: request changes (below) and say so.
+- **Merge state (step 1, and again before you decide):** read the pull request's `mergeable_state`
+  (`gh api repos/<owner>/<repo>/pulls/<number> --jq '.mergeable_state'`; read `unknown` again after
+  a short wait). `dirty` is a merge conflict: do not resolve it, the branch is the implementer's.
+  Request changes with the conflict as a finding, naming the pull request and the conflicting files
+  (`git merge-tree --write-tree --name-only origin/<base> origin/<head>`), and never ask the owner
+  to merge while it lasts. `behind` and `blocked` are not conflicts.
 - **Spec (step 2):** this issue's description and acceptance criteria, plus the parent issue's
   `spec` document if there is one. Not commit messages, not GitHub issues.
 - **Standards (step 3):** Matt's sources and smell baseline, plus the repository's `AGENTS.md` and

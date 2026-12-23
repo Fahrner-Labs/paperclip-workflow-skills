@@ -29,6 +29,13 @@ mounted skills and read it instead. Read the "Rules" section of `pc-design-brief
   a header, navigation or another edge component also needs a capture scrolled with content under
   it.
   Never review from memory or from a local build you made up.
+- **Merge state:** read the pull request's `mergeable_state` when you start and again before you
+  decide (`gh api repos/<owner>/<repo>/pulls/<number> --jq '.mergeable_state'`; read `unknown`
+  again after a short wait). `dirty` is a merge conflict: the branch is the implementer's, so do not
+  resolve it. Decide "Changes requested:" (below) with the conflict as a blocking finding, naming
+  the pull request and the conflicting files
+  (`git merge-tree --write-tree --name-only origin/<base> origin/<head>`), and never ask the owner
+  to merge while it lasts. `behind` and `blocked` are not conflicts.
 
 ## Method
 

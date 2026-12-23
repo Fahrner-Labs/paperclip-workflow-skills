@@ -72,8 +72,15 @@ the owner (below) and never move the issue to review. Never skip a check or hook
 
 ## Merge conflicts
 
-When the review gate returns the issue because the pull request no longer merges ("Review gate:
-merge conflict"):
+**Reading the state.** Whenever you check your pull request (before `in_review`, or when woken while
+it waits for review or merge), read `mergeable_state`, not only whether it is merged:
+`gh api repos/<owner>/<repo>/pulls/<number> --jq '.merged, .mergeable_state'`. `dirty` is a merge
+conflict. `behind` (the base moved, no conflict) and `blocked` (a review or check is still missing)
+are not; `unknown` means GitHub is still computing it, so read it again after a short wait. Never
+ask the owner to merge or confirm a merge while the pull request is `dirty`.
+
+When the pull request is `dirty`, whether the review gate returned the issue ("Review gate: merge
+conflict") or you found it yourself:
 
 1. Set the pull request to draft (`gh pr ready --undo <number>`).
 2. `git fetch` and merge the base into your branch with a merge commit
@@ -82,6 +89,10 @@ merge conflict"):
 3. Resolve each conflict so both sides' intent survives; if that needs a decision the ticket does
    not cover, ask the owner (below). Run the checks, push, say in a comment which files conflicted
    and how you resolved them, then set the issue to `in_review` again.
+
+A second conflict on the same issue (an earlier conflict comment on it) is not resolved again: ask
+the owner (below), naming both conflicts. The review gate does the same with the label
+`manual-review`.
 
 ## Questions to the owner
 
