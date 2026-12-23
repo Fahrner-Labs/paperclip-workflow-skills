@@ -70,6 +70,22 @@ carries two machine-read parts, each exactly as shown:
   Write `- none` when there are none. After the merge the gate files them as one issue for the
   Product Manager to triage. Anything that blocks never goes there: it is "Changes requested:".
 
+Without the `Reviewed-SHA:` line the gate does not auto-merge and the owner merges by hand. A short
+SHA, or a SHA only in the prose, does not count. An approval comment looks like this:
+
+```
+Approved: <verdict, findings per axis>
+
+Reviewed-SHA: <full 40-character commit of the pull request head you reviewed>
+
+Follow-ups:
+- none
+```
+
+**Self-check before you post:** the comment has a line that starts with `Reviewed-SHA: ` followed by
+exactly 40 hex characters, equal to `gh pr view <n> --json headRefOid --jq .headRefOid`, and a line
+`Follow-ups:` with at least one `- ` line under it.
+
 **Re-review after a merge conflict.** When the issue comes back to you after the gate returned it
 for a merge conflict ("Review gate: merge conflict" on the issue), review what changed since your
 last `Reviewed-SHA`: the conflict resolution in the merge commit (`git show --remerge-diff <merge>`)
