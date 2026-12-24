@@ -135,8 +135,18 @@ that whatever is not listed stays unapproved. The answer comes after merging
 the mockup pull request. The options are "Yes" and "No, not yet", with free text on for what is
 missing. Then set this issue to `in_review` and end the run.
 
-- **Yes:** check the pull request. If it is merged, set this issue to `done`, and the build ticket
-  can start. If it is still open, say so in a comment and ask again.
+- **Yes:** check the pull request:
+  `gh api repos/<owner>/<repo>/pulls/<number> --jq '.merged, .mergeable_state'`. If it is merged,
+  set this issue to `done`, and the build ticket can start. If it is still open, look at
+  `mergeable_state` before you say anything:
+  - `dirty` is a merge conflict, and the owner cannot merge. Never ask them to confirm the merge
+    then. The branch is yours: merge `main` into it with a merge commit (`git fetch`,
+    `git merge origin/main`; never rebase, never force-push), render again if the mockup changed,
+    push, and say in a comment which files conflicted and that the pull request merges again. Then
+    ask again. A second conflict on this issue is not resolved again: say so on the issue and ask
+    the owner what to do.
+  - Anything else (`clean`, `behind`, `blocked` for a missing review or check, `unknown` after a
+    second read a little later): say in a comment that it is still open and ask again.
 - **No, or a comment instead:** revise the brief, render again, attach the new sheets and report, and ask
   again with the new revision.
 

@@ -17,6 +17,12 @@ mounted skills and read it instead.
   `gh pr list --head <branch>`). Review the branch as pushed: the diff is
   `git diff --merge-base origin/<base> origin/<head>` after a fetch, not your local working tree.
   No pull request: request changes (below) and say so.
+- **Merge state (step 1, and again before you decide):** read the pull request's `mergeable_state`
+  (`gh api repos/<owner>/<repo>/pulls/<number> --jq '.mergeable_state'`; read `unknown` again after
+  a short wait). `dirty` is a merge conflict: do not resolve it, the branch is the implementer's.
+  Request changes with the conflict as a finding, naming the pull request and the conflicting files
+  (`git merge-tree --write-tree --name-only origin/<base> origin/<head>`), and never ask the owner
+  to merge while it lasts. `behind` and `blocked` are not conflicts.
 - **Spec (step 2):** this issue's description and acceptance criteria, plus the parent issue's
   `spec` document if there is one. Not commit messages, not GitHub issues.
 - **Standards (step 3):** Matt's sources and smell baseline, plus the repository's `AGENTS.md` and
@@ -63,6 +69,22 @@ carries two machine-read parts, each exactly as shown:
   line `Follow-ups:`, one note per line starting with `- `, each with the file and what to change.
   Write `- none` when there are none. After the merge the gate files them as one issue for the
   Product Manager to triage. Anything that blocks never goes there: it is "Changes requested:".
+
+Without the `Reviewed-SHA:` line the gate does not auto-merge and the owner merges by hand. A short
+SHA, or a SHA only in the prose, does not count. An approval comment looks like this:
+
+```
+Approved: <verdict, findings per axis>
+
+Reviewed-SHA: <full 40-character commit of the pull request head you reviewed>
+
+Follow-ups:
+- none
+```
+
+**Self-check before you post:** the comment has a line that starts with `Reviewed-SHA: ` followed by
+exactly 40 hex characters, equal to `gh pr view <n> --json headRefOid --jq .headRefOid`, and a line
+`Follow-ups:` with at least one `- ` line under it.
 
 **Re-review after a merge conflict.** When the issue comes back to you after the gate returned it
 for a merge conflict ("Review gate: merge conflict" on the issue), review what changed since your

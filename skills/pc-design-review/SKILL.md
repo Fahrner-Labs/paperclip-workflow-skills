@@ -29,6 +29,13 @@ mounted skills and read it instead. Read the "Rules" section of `pc-design-brief
   a header, navigation or another edge component also needs a capture scrolled with content under
   it.
   Never review from memory or from a local build you made up.
+- **Merge state:** read the pull request's `mergeable_state` when you start and again before you
+  decide (`gh api repos/<owner>/<repo>/pulls/<number> --jq '.mergeable_state'`; read `unknown`
+  again after a short wait). `dirty` is a merge conflict: the branch is the implementer's, so do not
+  resolve it. Decide "Changes requested:" (below) with the conflict as a blocking finding, naming
+  the pull request and the conflicting files
+  (`git merge-tree --write-tree --name-only origin/<base> origin/<head>`), and never ask the owner
+  to merge while it lasts. `behind` and `blocked` are not conflicts.
 
 ## Method
 
@@ -71,14 +78,42 @@ the issue. Decide in the same update, by status, never by reassigning:
 
 - `done` with a comment starting "Approved:" when no blocking finding remains. When the owner's
   stage comes next, first mark the pull request ready (`gh pr ready <number>`) and say so in the
-  comment. The comment carries the two machine-read parts of `pc-code-review`'s "Approval format":
-  a line `Reviewed-SHA: <sha>` with the full commit whose build you reviewed, and the notes and
-  suggestions as a list under `Follow-ups:` (suggestions start with `[suggestion]`, so the triage
-  can take product changes to the owner). With auto-merge the owner may never read the review.
+  comment. The comment follows "Approval format" (below), without exception.
 - `in_progress` with a comment starting "Changes requested:" otherwise. Give each blocking finding
   with what would resolve it.
 
 Do not fix the code yourself.
+
+## Approval format (machine-read, required)
+
+The review gate reads every "Approved:" comment and merges without the owner only when the latest
+verdict of every agent stage carries a `Reviewed-SHA:` line with the same commit. Without that line
+there is no auto-merge, and the owner has to merge by hand. A short SHA, or a SHA only in the prose
+("review of PR #314 at 5a4a0aaf"), does not count. The line is required in every approval, also for
+a review of goldens or a critique posted on a sibling issue.
+
+An approval comment looks like this:
+
+```
+Approved: design review of PR #<n>. <coverage, findings, evidence>
+
+Reviewed-SHA: <full 40-character commit of the pull request head you reviewed>
+
+Follow-ups:
+- <file or screen>: <what to change>
+- [suggestion] <idea outside the brief>
+```
+
+- `Reviewed-SHA:` is the head commit whose build you reviewed (`gh pr view <n> --json headRefOid`).
+  If the head moved while you reviewed, review the new commits first.
+- `Follow-ups:` lists the notes and suggestions, one per line starting with `- `; suggestions start
+  with `[suggestion]`, so the triage can take product changes to the owner. Write `- none` when there
+  are none. With auto-merge the owner may never read the review.
+
+**Self-check before you post:** the comment has a line that starts with `Reviewed-SHA: ` followed by
+exactly 40 hex characters, equal to `gh pr view <n> --json headRefOid --jq .headRefOid`, and a line
+`Follow-ups:` with at least one `- ` line under it. If either is missing, fix the comment before you
+post it.
 
 ## Evidence
 
