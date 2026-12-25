@@ -1,6 +1,6 @@
 ---
 name: pc-design-review
-description: Review a built `ui` ticket against its approved design brief, with evidence for every finding, and decide the review stage. Use when a `ui` issue reaches your design review stage.
+description: Review a built `ui` ticket against its approved design brief, with evidence for every finding, and decide the review stage. Use when a `ui` issue reaches your design review stage, including every re-review after a merge of `origin/main`; an approval without its `Reviewed-SHA:` and `Follow-ups:` lines is invalid.
 ---
 
 # pc-design-review
@@ -60,6 +60,23 @@ or appears in the coverage line with its reason.
 
 ## Findings and decision
 
+Every "Approved:" comment is exactly this template, filled in:
+
+```
+Approved: design review of PR #<n>. <coverage, findings, evidence>
+
+Reviewed-SHA: <full 40-character commit of the pull request head you reviewed>
+
+Follow-ups:
+- <file or screen>: <what to change>
+- [suggestion] <idea outside the brief>
+```
+
+The comment is invalid without the `Reviewed-SHA:` and `Follow-ups:` lines (`- none` when there is
+nothing to list). A re-review after a merge of `origin/main` (or any new push) uses the same
+template with the NEW head SHA, however short the review. "Approval format" (below) says what goes
+into each line and the self-check to run before you post.
+
 Sort every finding into one of three kinds:
 
 - **Blocking:** a deviation from the approved brief, or a breach of a written rule (the project's or
@@ -78,7 +95,7 @@ the issue. Decide in the same update, by status, never by reassigning:
 
 - `done` with a comment starting "Approved:" when no blocking finding remains. When the owner's
   stage comes next, first mark the pull request ready (`gh pr ready <number>`) and say so in the
-  comment. The comment follows "Approval format" (below), without exception.
+  comment. The comment is the template at the top of this section, without exception.
 - `in_progress` with a comment starting "Changes requested:" otherwise. Give each blocking finding
   with what would resolve it.
 
@@ -91,18 +108,6 @@ verdict of every agent stage carries a `Reviewed-SHA:` line with the same commit
 there is no auto-merge, and the owner has to merge by hand. A short SHA, or a SHA only in the prose
 ("review of PR #314 at 5a4a0aaf"), does not count. The line is required in every approval, also for
 a review of goldens or a critique posted on a sibling issue.
-
-An approval comment looks like this:
-
-```
-Approved: design review of PR #<n>. <coverage, findings, evidence>
-
-Reviewed-SHA: <full 40-character commit of the pull request head you reviewed>
-
-Follow-ups:
-- <file or screen>: <what to change>
-- [suggestion] <idea outside the brief>
-```
 
 - `Reviewed-SHA:` is the head commit whose build you reviewed (`gh pr view <n> --json headRefOid`).
   If the head moved while you reviewed, review the new commits first.
