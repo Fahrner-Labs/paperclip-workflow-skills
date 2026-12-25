@@ -1,6 +1,6 @@
 ---
 name: pc-code-review
-description: Review a Paperclip ticket's pull request on two axes, the repository's standards and the ticket's spec, and decide the review stage. Use when an issue reaches your review stage.
+description: Review a Paperclip ticket's pull request on two axes, the repository's standards and the ticket's spec, and decide the review stage. Use when an issue reaches your review stage, including every re-review after a merge of `origin/main`; an approval without its `Reviewed-SHA:` and `Follow-ups:` lines is invalid.
 ---
 
 # pc-code-review
@@ -45,11 +45,27 @@ mounted skills and read it instead.
 
 ## Decision
 
+Every "Approved:" comment is exactly this template, filled in:
+
+```
+Approved: <verdict, findings per axis>
+
+Reviewed-SHA: <full 40-character commit of the pull request head you reviewed>
+
+Follow-ups:
+- none
+```
+
+The comment is invalid without the `Reviewed-SHA:` and `Follow-ups:` lines. A re-review after a merge
+of `origin/main` (or any new push) uses the same template with the NEW head SHA, however short the
+review. "Approval format" (below) says what goes into each line and the self-check to run before
+you post.
+
 Decide in the same update as your comment, by status, never by reassigning:
 
-- `done` with a comment starting "Approved:" when no hard standards violation and no missing or
+- `done` with the approval comment above when no hard standards violation and no missing or
   wrong spec requirement remains. Judgement-call smells alone do not block; list them under
-  "Follow-ups" (below). When the owner's stage comes next (no design review follows), first mark the
+  `Follow-ups:`. When the owner's stage comes next (no design review follows), first mark the
   pull request ready (`gh pr ready <number>`) and say so in the comment.
 - `in_progress` with a comment starting "Changes requested:" otherwise, each finding with what
   would resolve it.
@@ -71,20 +87,12 @@ carries two machine-read parts, each exactly as shown:
   Product Manager to triage. Anything that blocks never goes there: it is "Changes requested:".
 
 Without the `Reviewed-SHA:` line the gate does not auto-merge and the owner merges by hand. A short
-SHA, or a SHA only in the prose, does not count. An approval comment looks like this:
-
-```
-Approved: <verdict, findings per axis>
-
-Reviewed-SHA: <full 40-character commit of the pull request head you reviewed>
-
-Follow-ups:
-- none
-```
+SHA, or a SHA only in the prose, does not count.
 
 **Self-check before you post:** the comment has a line that starts with `Reviewed-SHA: ` followed by
 exactly 40 hex characters, equal to `gh pr view <n> --json headRefOid --jq .headRefOid`, and a line
-`Follow-ups:` with at least one `- ` line under it.
+`Follow-ups:` with at least one `- ` line under it. If either is missing, fix the comment before you
+post it.
 
 **Re-review after a merge conflict.** When the issue comes back to you after the gate returned it
 for a merge conflict ("Review gate: merge conflict" on the issue), review what changed since your
