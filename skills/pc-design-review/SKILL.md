@@ -47,11 +47,15 @@ mounted skills and read it instead. Read the "Rules" section of `pc-design-brief
 2. **State matrix:** check each state in the brief's state matrix against the build. A state the
    build does not handle as the brief says is a deviation. A state the material does not show is
    named in the coverage line.
-3. **Critique** (impeccable `critique` with its rubric) on the attached material.
-4. **Audit:** impeccable `audit` for the web, `audit.native` for Android or iOS. Accessibility checks
+3. **Layout stability:** does a control (segment, tab, filter chips, top bar) move between states
+   (loading, syncing, loaded, tab to tab)? Compare the skeleton and the loaded state at font scale
+   1.0x and 2.0x. A control that moves is a finding (*seen* or *measured*); a state pair or scale
+   the material does not show is named in the coverage line.
+4. **Critique** (impeccable `critique` with its rubric) on the attached material.
+5. **Audit:** impeccable `audit` for the web, `audit.native` for Android or iOS. Accessibility checks
    use the `accessibility` skill. Run axe through the project's pinned dev dependency, or through
    `npx` with an exact version inside the project.
-5. **Rules:** check each rule in the "Rules" section of `pc-design-brief`, and each rule of the
+6. **Rules:** check each rule in the "Rules" section of `pc-design-brief`, and each rule of the
    project. A raw platform component where a kit component exists is a breach.
 
 **Release fidelity pass:** when an issue asks for one before a release candidate, walk the whole
